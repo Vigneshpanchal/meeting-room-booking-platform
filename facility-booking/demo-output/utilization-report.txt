@@ -1,0 +1,43 @@
+FACILITY UTILISATION REPORT  2026-10-01 to 2026-11-27
+
+Overall room utilisation : 21.8%
+Fulfilled room bookings  : 1007
+Cancellations           : 133 (11.7% of requests that reached a room; 65 late)
+
+ROOMS (sorted by utilisation)
+ID       Room        Office              Cap  Books    Hours   Util%  Avg-m  Canc  Fill%
+RM-A202  Narmada     Bengaluru-Tower A     4    202    211.5   42.0%     63    28    77%
+RM-A201  Godavari    Bengaluru-Tower A    12    177    186.0   36.9%     63    16    59%
+RM-A101  Cauvery     Bengaluru-Tower A     6    122    139.0   27.6%     68    25    64%
+RM-A102  Krishna     Bengaluru-Tower A     8    116    125.5   24.9%     65    12    62%
+RM-A401  Boardroom   Bengaluru-Tower A    16     98    116.0   23.0%     71     7    59%
+RM-B101  Nilgiri     Bengaluru-Tower B    10    102    109.0   21.6%     64    18    60%
+RM-B102  Sahyadri    Bengaluru-Tower B    20     50     57.0   11.3%     68     9    71%
+RM-A301  Himalaya    Bengaluru-Tower A    30     49     56.0   11.1%     69     6    57%
+RM-H102  Golconda    Hyderabad-HQ         14     46     54.0   10.7%     70     7    60%
+RM-H101  Charminar   Hyderabad-HQ          8     45     47.0    9.3%     63     5    65%
+
+EQUIPMENT (sorted by utilisation)
+ID           Item                        Books    Hours   Util%  Canc
+EQ-PRJ-P2    Portable projector 2           62     64.5   12.8%     4
+EQ-PRJ-P1    Portable projector 1           53     62.0   12.3%     4
+EQ-PRJ-P3    Portable projector 3           17     17.0    3.4%     3
+
+PEAK DEMAND - % of all rooms occupied, by weekday and hour
+         8    9   10   11   12   13   14   15   16   17   18   19
+MON     19   32   32   33   12   19   33   31   26   24   12    2
+TUE     19   26   38   31   16   16   29   31   28   30   12    0
+WED     19   27   44   36   17   18   29   29   23   26   11    1
+THU     14   26   24   39   16   19   29   23   22   24   11    1
+FRI     17   30   23   39   10   11   24   27   23   24   11    1
+Top peak slots: WED 10:00 (44%)  FRI 11:00 (39%)  THU 11:00 (39%)  TUE 10:00 (38%)  WED 11:00 (36%)  
+
+MOST FREQUENTLY USED: Narmada (202)  Godavari (177)  Cauvery (122)  
+UNDERUTILISED       : Charminar (9.3%)  Golconda (10.7%)  Himalaya (11.1%)  Sahyadri (11.3%)  
+
+CAPACITY PLANNING NOTES
+ - Sahyadri is used only 11% of bookable time: review its location, equipment or visibility.
+ - Himalaya is used only 11% of bookable time: review its location, equipment or visibility.
+ - Golconda is used only 11% of bookable time: review its location, equipment or visibility.
+ - Charminar is used only 9% of bookable time: review its location, equipment or visibility.
+ - Busiest slot is Wednesday 10:00 with 44% of rooms occupied: encourage off-peak scheduling or stagger meeting starts.

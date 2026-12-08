@@ -1,0 +1,28 @@
+type,id,name,office,capacity,bookings,booked_hours,available_hours,utilisation_pct,avg_duration_min,cancellations,late_cancellations,cancellation_rate_pct,avg_fill_pct
+room,RM-A202,"Narmada","Bengaluru-Tower A",4,202,211.50,504.00,41.96,62.8,28,13,12.17,77.2
+room,RM-A201,"Godavari","Bengaluru-Tower A",12,177,186.00,504.00,36.90,63.1,16,8,8.29,58.7
+room,RM-A101,"Cauvery","Bengaluru-Tower A",6,122,139.00,504.00,27.58,68.4,25,13,17.01,64.2
+room,RM-A102,"Krishna","Bengaluru-Tower A",8,116,125.50,504.00,24.90,64.9,12,5,9.38,62.3
+room,RM-A401,"Boardroom","Bengaluru-Tower A",16,98,116.00,504.00,23.02,71.0,7,2,6.67,58.6
+room,RM-B101,"Nilgiri","Bengaluru-Tower B",10,102,109.00,504.00,21.63,64.1,18,10,15.00,59.8
+room,RM-B102,"Sahyadri","Bengaluru-Tower B",20,50,57.00,504.00,11.31,68.4,9,5,15.25,70.6
+room,RM-A301,"Himalaya","Bengaluru-Tower A",30,49,56.00,504.00,11.11,68.6,6,2,10.91,56.6
+room,RM-H102,"Golconda","Hyderabad-HQ",14,46,54.00,504.00,10.71,70.4,7,4,13.21,59.9
+room,RM-H101,"Charminar","Hyderabad-HQ",8,45,47.00,504.00,9.33,62.7,5,3,10.00,65.0
+equipment,EQ-PRJ-P2,"Portable projector 2","Bengaluru-Tower A",0,62,64.50,504.00,12.80,62.4,4,1,6.06,0.0
+equipment,EQ-PRJ-P1,"Portable projector 1","Bengaluru-Tower A",0,53,62.00,504.00,12.30,70.2,4,1,7.02,0.0
+equipment,EQ-PRJ-P3,"Portable projector 3","Bengaluru-Tower B",0,17,17.00,504.00,3.37,60.0,3,0,15.00,0.0
+equipment,EQ-DSP-A101,"Smart display Cauvery","Bengaluru-Tower A",0,0,0.00,504.00,0.00,0.0,0,0,0.00,0.0
+equipment,EQ-MIC-1,"Wireless microphone 1","Bengaluru-Tower A",0,0,0.00,504.00,0.00,0.0,0,0,0.00,0.0
+equipment,EQ-MIC-2,"Wireless microphone 2","Bengaluru-Tower A",0,0,0.00,504.00,0.00,0.0,0,0,0.00,0.0
+equipment,EQ-MIC-3,"Wireless microphone 3","Hyderabad-HQ",0,0,0.00,504.00,0.00,0.0,0,0,0.00,0.0
+equipment,EQ-PRJ-A201,"Projector Godavari","Bengaluru-Tower A",0,0,0.00,504.00,0.00,0.0,0,0,0.00,0.0
+equipment,EQ-PRJ-B102,"Projector Sahyadri","Bengaluru-Tower B",0,0,0.00,504.00,0.00,0.0,0,0,0.00,0.0
+equipment,EQ-SPK-1,"Speakerphone 1","Bengaluru-Tower B",0,0,0.00,504.00,0.00,0.0,0,0,0.00,0.0
+equipment,EQ-SPK-2,"Speakerphone 2","Hyderabad-HQ",0,0,0.00,504.00,0.00,0.0,0,0,0.00,0.0
+equipment,EQ-VC-A102,"VC unit Krishna","Bengaluru-Tower A",0,0,0.00,504.00,0.00,0.0,0,0,0.00,0.0
+equipment,EQ-VC-A201,"VC unit Godavari","Bengaluru-Tower A",0,0,0.00,504.00,0.00,0.0,0,0,0.00,0.0
+equipment,EQ-VC-A301,"VC unit Himalaya","Bengaluru-Tower A",0,0,0.00,504.00,0.00,0.0,0,0,0.00,0.0
+equipment,EQ-VC-A401,"VC unit Boardroom","Bengaluru-Tower A",0,0,0.00,504.00,0.00,0.0,0,0,0.00,0.0
+equipment,EQ-VC-B101,"VC unit Nilgiri","Bengaluru-Tower B",0,0,0.00,504.00,0.00,0.0,0,0,0.00,0.0
+equipment,EQ-VC-H101,"VC unit Charminar","Hyderabad-HQ",0,0,0.00,504.00,0.00,0.0,0,0,0.00,0.0

@@ -1,0 +1,208 @@
+
+==== 0. SETUP - organisation and simulated history ===================================================
+Loaded 17 employees, 10 rooms, 17 equipment items.
+Simulated Oct-Nov 2026 history: 1166 bookings stored, 1005 marked COMPLETED by housekeeping, 5599 audit entries.
+Simulation clock now: 2026-11-26T15:10
+
+==== 1. BOOKING REQUEST - validated and confirmed ====================================================
+ > E101 -> Godavari Tue 10:00-11:00
+     OK  BK-001167 CONFIRMED RM-A201 Tue 01-Dec-2026 10:00-11:00
+
+==== 2. CONFLICT DETECTION - overlap, with alternatives ==============================================
+ > E102 -> Godavari Tue 10:30-11:30 (overlaps)
+     x ROOM_BOOKED [RM-A201]: Godavari is already booked Tue 01-Dec-2026 10:00-11:00 (BK-001167)
+     -> OTHER_ROOM: Cauvery Tue 01-Dec-2026 10:30-11:30
+     -> OTHER_ROOM: Krishna Tue 01-Dec-2026 10:30-11:30
+     -> OTHER_ROOM: Himalaya Tue 01-Dec-2026 10:30-11:30
+     -> OTHER_TIME: Godavari Tue 01-Dec-2026 11:10-12:10
+     -> OTHER_TIME: Godavari Tue 01-Dec-2026 11:30-12:30
+     -> OTHER_TIME: Godavari Tue 01-Dec-2026 12:00-13:00
+
+==== 3. TURNAROUND BUFFER - 10 minute gap between bookings in the same room ==========================
+ > E103 -> Godavari 11:00-12:00 (starts right after E101)
+     x ROOM_BOOKED [RM-A201]: Godavari needs a 10-minute turnaround after/before Tue 01-Dec-2026 10:00-11:00 (BK-001167)
+     -> OTHER_ROOM: Cauvery Tue 01-Dec-2026 11:00-12:00
+     -> OTHER_ROOM: Krishna Tue 01-Dec-2026 11:00-12:00
+     -> OTHER_ROOM: Himalaya Tue 01-Dec-2026 11:00-12:00
+     -> OTHER_TIME: Godavari Tue 01-Dec-2026 11:10-12:10
+     -> OTHER_TIME: Godavari Tue 01-Dec-2026 11:30-12:30
+     -> OTHER_TIME: Godavari Tue 01-Dec-2026 12:00-13:00
+ > E103 -> Godavari 11:10-12:00
+     OK  BK-001168 CONFIRMED RM-A201 Tue 01-Dec-2026 11:10-12:00
+
+==== 4. EQUIPMENT - portable item reserved separately, fixed item bound to its room ==================
+ > E101 -> Krishna + portable projector P1, 14:00-15:00
+     OK  BK-001169 CONFIRMED RM-A102 +[EQ-PRJ-P1] Tue 01-Dec-2026 14:00-15:00
+ > E104 -> Narmada + projector P1 14:30-15:30 (projector already out)
+     x EQUIPMENT_BOOKED [EQ-PRJ-P1]: Portable projector 1 is already booked Tue 01-Dec-2026 14:00-15:00 (BK-001169)
+     -> OTHER_ROOM: Cauvery Tue 01-Dec-2026 14:30-15:30 - with [EQ-PRJ-P2]
+     -> OTHER_ROOM: Godavari Tue 01-Dec-2026 14:30-15:30
+     -> OTHER_ROOM: Himalaya Tue 01-Dec-2026 14:30-15:30 - with [EQ-PRJ-P2]
+     -> OTHER_TIME: Narmada Tue 01-Dec-2026 15:00-16:00
+     -> OTHER_TIME: Narmada Tue 01-Dec-2026 15:30-16:30
+     -> OTHER_TIME: Narmada Tue 01-Dec-2026 13:00-14:00
+ > E104 -> Narmada + projector installed in Godavari
+     x FIXED_EQUIPMENT_NOT_SEPARATE [EQ-PRJ-A201]: Projector Godavari is installed in RM-A201 and can only be used with that room
+     -> OTHER_ROOM: Cauvery Wed 02-Dec-2026 10:00-11:00 - with [EQ-PRJ-P1]
+     -> OTHER_ROOM: Krishna Wed 02-Dec-2026 10:00-11:00 - with [EQ-PRJ-P1]
+     -> OTHER_ROOM: Godavari Wed 02-Dec-2026 10:00-11:00
+ > E104 -> microphone only (equipment-only booking)
+     OK  BK-001170 CONFIRMED - +[EQ-MIC-1] Wed 02-Dec-2026 10:00-11:00
+
+==== 5. AVAILABILITY - find a room by capacity, equipment and office =================================
+Rooms in Tower A for 10 people with VC + projector, Wed 02-Dec 14:00-15:00 (best fit first):
+   Godavari   cap 12  spare seats  2  add portable: []
+   Himalaya   cap 30  spare seats 20  add portable: [EQ-PRJ-P1]
+Free windows (>= 60 min) in Godavari on Tue 01-Dec:
+   Tue 01-Dec-2026 08:00-09:50
+   Tue 01-Dec-2026 12:10-20:00
+
+==== 6. APPROVAL - special facility (boardroom), permissions, no self-approval =======================
+ > E101 (employee) -> Boardroom
+     x PERMISSION_DENIED [RM-A401]: Booking requires role MANAGER or higher (requester is EMPLOYEE)
+     -> OTHER_ROOM: Krishna Wed 02-Dec-2026 14:00-16:00
+     -> OTHER_ROOM: Godavari Wed 02-Dec-2026 14:00-16:00
+     -> OTHER_ROOM: Himalaya Wed 02-Dec-2026 14:00-16:00
+ > E021 (manager) -> Boardroom 14:00-16:00
+     OK  BK-001171 PENDING_APPROVAL RM-A401 Wed 02-Dec-2026 14:00-16:00
+     approval needed: AP-000249 PENDING needs FACILITY_TEAM for [BK-001171] because [Special facility]
+ > E021 tries to approve own request
+     DENIED: Self-approval is not allowed (Kavita Iyer)
+ > E020 (manager, wrong role) tries to approve
+     DENIED: Anil Mehta is not authorised to decide AP-000249 (needs FACILITY_TEAM)
+   E010 (facility team) approved -> booking is now CONFIRMED
+
+==== 7. APPROVAL - high-capacity hall: pending requests hold the slot, rejection releases it =========
+ > E101 -> Himalaya (30 seats) Thu 09:00-12:00
+     OK  BK-001172 PENDING_APPROVAL RM-A301 Thu 03-Dec-2026 09:00-12:00
+     approval needed: AP-000250 PENDING needs FACILITY_TEAM for [BK-001172] because [High-capacity room (>= 20 seats)]
+ > E102 -> same hall/slot while E101 is pending
+     x ROOM_BOOKED [RM-A301]: Himalaya is already booked Thu 03-Dec-2026 09:00-12:00 (BK-001172)
+     -> OTHER_TIME: Himalaya Thu 03-Dec-2026 12:10-15:10
+     -> OTHER_TIME: Himalaya Thu 03-Dec-2026 12:30-15:30
+     -> OTHER_TIME: Himalaya Thu 03-Dec-2026 13:00-16:00
+   E011 rejected E101's request -> booking is REJECTED, slot released
+ > E102 retries the same slot
+     OK  BK-001173 PENDING_APPROVAL RM-A301 Thu 03-Dec-2026 09:00-12:00
+     approval needed: AP-000251 PENDING needs FACILITY_TEAM for [BK-001173] because [High-capacity room (>= 20 seats)]
+
+==== 8. RESCHEDULE - conflicts are re-checked; stretching a booking re-triggers approval =============
+ > E103 moves to 10:30-11:30 (clashes with E101)
+     x ROOM_BOOKED [RM-A201]: Godavari is already booked Tue 01-Dec-2026 10:00-11:00 (BK-001167)
+     -> OTHER_ROOM: Cauvery Tue 01-Dec-2026 10:30-11:30
+     -> OTHER_ROOM: Krishna Tue 01-Dec-2026 10:30-11:30
+     -> OTHER_ROOM: Himalaya Tue 01-Dec-2026 10:30-11:30
+     -> OTHER_TIME: Godavari Tue 01-Dec-2026 08:50-09:50
+     -> OTHER_TIME: Godavari Tue 01-Dec-2026 12:10-13:10
+     -> OTHER_TIME: Godavari Tue 01-Dec-2026 08:30-09:30
+ > E103 moves to 13:00-17:00 (4 hours)
+     OK  BK-001168 PENDING_APPROVAL RM-A201 Tue 01-Dec-2026 13:00-17:00
+     approval needed: AP-000252 PENDING needs MANAGER (E021) for [BK-001168] because [Long booking (>= 240 min)]
+   Manager E021 now decides: AP-000252 PENDING needs MANAGER (E021) for [BK-001168] because [Long booking (>= 240 min)]
+   -> booking is CONFIRMED
+
+==== 9. MAINTENANCE WINDOW - blocks bookings and cancels the ones already there ======================
+ > E103 books Krishna Fri 09:00-10:00
+     OK  BK-001174 CONFIRMED RM-A102 Fri 04-Dec-2026 09:00-10:00
+ > E104 (employee) tries to add a maintenance window
+     DENIED: Only the facility team or an admin may change facility data
+   E010 blocked Krishna all day Fri 04-Dec; affected bookings: 1, cancelled: 1 (BK-001174 -> CANCELLED)
+ > E104 -> Krishna Fri 10:00-11:00
+     x MAINTENANCE [RM-A102]: Krishna is under maintenance during Fri 04-Dec-2026 08:00-20:00 (HVAC servicing)
+     -> OTHER_ROOM: Narmada Fri 04-Dec-2026 10:00-11:00
+     -> OTHER_ROOM: Cauvery Fri 04-Dec-2026 10:00-11:00
+     -> OTHER_ROOM: Godavari Fri 04-Dec-2026 10:00-11:00
+
+==== 10. RECURRING BOOKING - preview, conflicts, all-or-nothing vs skip ==============================
+   Preview of 8 weekly Monday stand-ups in Narmada (1 conflict):
+     #1 Mon 07-Dec-2026 09:30-10:00  free
+     #2 Mon 14-Dec-2026 09:30-10:00  free
+     #3 Mon 21-Dec-2026 09:30-10:00  CONFLICT ROOM_BOOKED
+          suggestion: OTHER_ROOM: Cauvery Mon 21-Dec-2026 09:30-10:00
+          suggestion: OTHER_ROOM: Krishna Mon 21-Dec-2026 09:30-10:00
+          suggestion: OTHER_TIME: Narmada Mon 21-Dec-2026 09:00-09:30
+          suggestion: OTHER_TIME: Narmada Mon 21-Dec-2026 10:00-10:30
+     #4 Mon 28-Dec-2026 09:30-10:00  free
+     #5 Mon 04-Jan-2027 09:30-10:00  free
+     #6 Mon 11-Jan-2027 09:30-10:00  free
+     #7 Mon 18-Jan-2027 09:30-10:00  free
+     #8 Mon 25-Jan-2027 09:30-10:00  free
+   ALL_OR_NOTHING -> booked 0, skipped 1
+   SKIP_CONFLICTS -> booked 7, skipped 1 (skipped: [2026-12-21])  series SER-F5CE019F
+   E101 (employee) asks for a 20-occurrence series -> [EMPLOYEE may book at most 12 occurrences in one series (requested 20)]
+   E021 cancels the series -> 7 future occurrences released
+
+==== 11. CANCELLATION - released slot is immediately bookable ========================================
+   E101 cancels BK-001167 (Tue 01-Dec-2026 10:00-11:00) -> CANCELLED (free cancellation)
+ > E102 retries Godavari 10:30-11:30 right after the release
+     OK  BK-001190 CONFIRMED RM-A201 Tue 01-Dec-2026 10:30-11:30
+ > E104 tries to cancel E102's booking
+     DENIED: Ananya Das is not allowed to cancel booking BK-001190
+
+==== 12. CONCURRENCY - 40 simultaneous requests for one room + one speakerphone ======================
+   40 threads raced for speakerphone EQ-SPK-1 at the same time: 1 succeeded, 39 denied.
+   Active reservations on EQ-SPK-1 on 02-Dec: 1
+
+==== 13. TIME-BASED RULES - late cancellation, no cancelling after start, completion =================
+   [27-Nov 08:30] E108 cancels the 10:00 booking (1.5 h before) -> CANCELLED, lateCancellation=true
+ > [27-Nov 12:30] E109 tries to cancel the meeting that started 12:00
+     DENIED: Booking BK-001193 has already started and can no longer be cancelled
+   [27-Nov 18:00] housekeeping completed 2 bookings; E109's is now COMPLETED, E108's afternoon one COMPLETED
+
+==== 14. AUDIT HISTORY - Everything that happened to one booking =====================================
+   #5604 2026-11-26 15:22  E103   BOOKING_REQUESTED    Tue 01-Dec-2026 11:10-12:00 RM-A201 []
+   #5605 2026-11-26 15:22  E103   BOOKING_CONFIRMED    No approval required: Tue 01-Dec-2026 11:10-12:00
+   #5624 2026-11-26 15:55  E103   REQUEST_DENIED       Reschedule to Tue 01-Dec-2026 10:30-11:30 denied: [ROOM_BOOKED]
+   #5625 2026-11-26 15:55  E103   BOOKING_RESCHEDULED  Tue 01-Dec-2026 11:10-12:00 -> Tue 01-Dec-2026 13:00-17:00
+   #5628 2026-11-26 15:55  E021   BOOKING_CONFIRMED    All approvals granted
+   ... and approval AP-000252:
+   #5626 2026-11-26 15:55  E103   APPROVAL_ROUTED      Routed to Kavita Iyer for 1 booking(s); rules: [Long booking (>= 240 min)]
+   #5627 2026-11-26 15:55  E021   APPROVAL_APPROVED    Workshop approved
+   Total audit entries: 5712
+
+==== 15. FACILITY ANALYTICS - 01-Oct-2026 to 27-Nov-2026 =============================================
+FACILITY UTILISATION REPORT  2026-10-01 to 2026-11-27
+
+Overall room utilisation : 21.8%
+Fulfilled room bookings  : 1007
+Cancellations           : 133 (11.7% of requests that reached a room; 65 late)
+
+ROOMS (sorted by utilisation)
+ID       Room        Office              Cap  Books    Hours   Util%  Avg-m  Canc  Fill%
+RM-A202  Narmada     Bengaluru-Tower A     4    202    211.5   42.0%     63    28    77%
+RM-A201  Godavari    Bengaluru-Tower A    12    177    186.0   36.9%     63    16    59%
+RM-A101  Cauvery     Bengaluru-Tower A     6    122    139.0   27.6%     68    25    64%
+RM-A102  Krishna     Bengaluru-Tower A     8    116    125.5   24.9%     65    12    62%
+RM-A401  Boardroom   Bengaluru-Tower A    16     98    116.0   23.0%     71     7    59%
+RM-B101  Nilgiri     Bengaluru-Tower B    10    102    109.0   21.6%     64    18    60%
+RM-B102  Sahyadri    Bengaluru-Tower B    20     50     57.0   11.3%     68     9    71%
+RM-A301  Himalaya    Bengaluru-Tower A    30     49     56.0   11.1%     69     6    57%
+RM-H102  Golconda    Hyderabad-HQ         14     46     54.0   10.7%     70     7    60%
+RM-H101  Charminar   Hyderabad-HQ          8     45     47.0    9.3%     63     5    65%
+
+EQUIPMENT (sorted by utilisation)
+ID           Item                        Books    Hours   Util%  Canc
+EQ-PRJ-P2    Portable projector 2           62     64.5   12.8%     4
+EQ-PRJ-P1    Portable projector 1           53     62.0   12.3%     4
+EQ-PRJ-P3    Portable projector 3           17     17.0    3.4%     3
+
+PEAK DEMAND - % of all rooms occupied, by weekday and hour
+         8    9   10   11   12   13   14   15   16   17   18   19
+MON     19   32   32   33   12   19   33   31   26   24   12    2
+TUE     19   26   38   31   16   16   29   31   28   30   12    0
+WED     19   27   44   36   17   18   29   29   23   26   11    1
+THU     14   26   24   39   16   19   29   23   22   24   11    1
+FRI     17   30   23   39   10   11   24   27   23   24   11    1
+Top peak slots: WED 10:00 (44%)  FRI 11:00 (39%)  THU 11:00 (39%)  TUE 10:00 (38%)  WED 11:00 (36%)  
+
+MOST FREQUENTLY USED: Narmada (202)  Godavari (177)  Cauvery (122)  
+UNDERUTILISED       : Charminar (9.3%)  Golconda (10.7%)  Himalaya (11.1%)  Sahyadri (11.3%)  
+
+CAPACITY PLANNING NOTES
+ - Sahyadri is used only 11% of bookable time: review its location, equipment or visibility.
+ - Himalaya is used only 11% of bookable time: review its location, equipment or visibility.
+ - Golconda is used only 11% of bookable time: review its location, equipment or visibility.
+ - Charminar is used only 9% of bookable time: review its location, equipment or visibility.
+ - Busiest slot is Wednesday 10:00 with 44% of rooms occupied: encourage off-peak scheduling or stagger meeting starts.
+
+Report written to /home/claude/facility-booking/demo-output

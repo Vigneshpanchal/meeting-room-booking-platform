@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facility Booking Platform</title>
+<style>
+:root{
+  --bg:#f4f6fa; --card:#fff; --ink:#1b2430; --muted:#667085; --line:#e3e8ef; --accent:#2f5bea; --accent-ink:#fff;
+  --ok:#157f4b; --ok-bg:#e3f6ec; --warn:#9a6700; --warn-bg:#fff4d6; --bad:#b42318; --bad-bg:#fde8e6; --info:#175cd3; --info-bg:#e6efff; --gray-bg:#eef0f4;
+  --free:#dff3e6; --busy:#f4b6ae; --block:#c9ced8;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#10151d; --card:#19212c; --ink:#e8edf4; --muted:#93a0b3; --line:#2a3544; --accent:#6c8cff; --accent-ink:#0c1220;
+    --ok:#5fd39a; --ok-bg:#12372a; --warn:#f2c14e; --warn-bg:#3a2e0e; --bad:#ff8a80; --bad-bg:#42201d; --info:#8ab4ff; --info-bg:#1c2a4a; --gray-bg:#232d3b;
+    --free:#17382a; --busy:#7b3b36; --block:#3a4556;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;font-weight:650}
+header .sp{flex:1}
+header label{color:var(--muted);font-size:12px;display:flex;flex-direction:column;gap:2px}
+.clock{color:var(--muted);font-size:12px;text-align:right}
+nav{display:flex;gap:4px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);border-bottom:none;background:transparent;color:var(--muted);padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;font:inherit}
+nav button.on{background:var(--card);color:var(--ink);font-weight:600}
+main{background:var(--card);border-top:1px solid var(--line);margin:0 20px 40px;padding:20px;border-radius:0 8px 8px 8px;border:1px solid var(--line);min-height:60vh}
+h2{margin:0 0 4px;font-size:16px} h3{margin:18px 0 8px;font-size:14px}
+p.hint{color:var(--muted);margin:0 0 14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-items:end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.btn,a.btn{background:var(--accent);color:var(--accent-ink);border:none;border-radius:6px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.btn.sec,a.btn.sec{background:var(--gray-bg);color:var(--ink);font-weight:500}
+button.btn.bad,a.btn.bad{background:var(--bad-bg);color:var(--bad)}
+button.btn.sm{padding:4px 10px;font-size:12px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips label{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:0 6px 6px 0;color:var(--ink);font-size:13px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0;background:var(--card)}
+.card .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card .top b{font-size:14px}
+.muted{color:var(--muted)}
+.badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b-CONFIRMED,.b-APPROVED,.b-ACTIVE{background:var(--ok-bg);color:var(--ok)}
+.b-PENDING_APPROVAL,.b-PENDING,.b-UNDER_MAINTENANCE{background:var(--warn-bg);color:var(--warn)}
+.b-CANCELLED,.b-REJECTED,.b-EXPIRED,.b-RETIRED{background:var(--bad-bg);color:var(--bad)}
+.b-COMPLETED{background:var(--info-bg);color:var(--info)}
+.b-late{background:var(--warn-bg);color:var(--warn)}
+.msg{border-radius:8px;padding:10px 12px;margin:10px 0}
+.msg.ok{background:var(--ok-bg);color:var(--ok)} .msg.bad{background:var(--bad-bg);color:var(--bad)} .msg.warn{background:var(--warn-bg);color:var(--warn)}
+.msg ul{margin:6px 0 0;padding-left:18px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--gray-bg);border-radius:4px;min-width:90px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.tl{position:relative;height:44px;background:var(--free);border-radius:6px;margin:10px 0 2px;overflow:hidden;border:1px solid var(--line)}
+.tl .seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 6px;font-size:11px;overflow:hidden;white-space:nowrap;color:#241716}
+.tl .seg.busy{background:var(--busy)} .tl .seg.block{background:var(--block);color:#222}
+.axis{position:relative;height:16px;font-size:11px;color:var(--muted)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.heat td{text-align:center;padding:5px 3px;font-size:12px;min-width:34px;border:1px solid var(--card)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px 12px}.tile b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:12px}
+.tabs-inner{display:flex;gap:6px;margin-bottom:10px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;display:none;z-index:20;max-width:90vw}
+.empty{color:var(--muted);padding:18px 0}
+@media (max-width:640px){main{margin:0 8px 30px;padding:14px}nav{padding:10px 8px 0}header{padding:10px 12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Facility Booking Platform</h1>
+  <div class="sp"></div>
+  <label>Acting as <select id="actor"></select></label>
+  <div class="clock" id="clock"></div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div id="toast" role="status"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let meta = null, actor = null, tab = 'book', toastTimer;
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  const r = await fetch('/api/' + path, opt);
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((j && j.error) || r.statusText);
+  return j;
+}
+function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.style.display = 'none', 3500); }
+const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message); } };
+const fmtT = iso => iso.slice(11, 16);
+const fmtD = iso => new Date(iso.slice(0, 10) + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+const fmtSlot = (s, e) => `${fmtD(s)} ${fmtT(s)}–${fmtT(e)}`;
+const badge = s => `<span class="badge b-${esc(s)}">${esc(String(s).replace('_', ' ').toLowerCase())}</span>`;
+const emp = id => meta.employees.find(e => e.id === id);
+const fac = id => meta.facilities.find(f => f.id === id);
+const isStaff = () => ['FACILITY_TEAM', 'ADMIN'].includes(emp(actor).role);
+const today = () => meta.now.slice(0, 10);
+const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+function nextWeekday(d) { let x = d; for (;;) { const w = new Date(x + 'T00:00:00Z').getUTCDay(); if (w !== 0 && w !== 6) return x; x = addDays(x, 1); } }
+const typeLabel = t => t.replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase());
+
+const TABS = [['book', 'Book a room'], ['avail', 'Availability'], ['mine', 'Bookings'], ['appr', 'Approvals'], ['admin', 'Facility admin'], ['rep', 'Reports'], ['audit', 'Audit history']];
+function renderNav() {
+  $('#nav').innerHTML = TABS.map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" data-t="${k}">${l}</button>`).join('');
+  $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; show(); } };
+}
+function show() { renderNav(); ({ book: vBook, avail: vAvail, mine: vMine, appr: vAppr, admin: vAdmin, rep: vRep, audit: vAudit })[tab](); }
+
+async function init() {
+  meta = await api('meta');
+  const roles = ['EMPLOYEE', 'MANAGER', 'FACILITY_TEAM', 'ADMIN'];
+  $('#actor').innerHTML = roles.map(r => `<optgroup label="${typeLabel(r)}">` + meta.employees.filter(e => e.role === r).map(e => `<option value="${e.id}">${esc(e.name)} (${e.id}${e.department ? ', ' + esc(e.department) : ''})</option>`).join('') + '</optgroup>').join('');
+  actor = localStorage.getItem('actor') && emp(localStorage.getItem('actor')) ? localStorage.getItem('actor') : 'E101';
+  $('#actor').value = actor;
+  $('#actor').onchange = () => { actor = $('#actor').value; try { localStorage.setItem('actor', actor); } catch (e) {} show(); };
+  setInterval(guard(async () => { meta.now = (await api('meta')).now; tickClock(); }), 30000);
+  tickClock(); show();
+}
+function tickClock() { $('#clock').innerHTML = `Server time<br><b>${fmtD(meta.now)} ${fmtT(meta.now)}</b> IST`; }
+
+/* ---------------------------------------------------------------- Book */
+function vBook() {
+  const d = nextWeekday(addDays(today(), 1)), me = emp(actor);
+  const offices = meta.offices.map(o => `<option ${o === me.office ? 'selected' : ''}>${esc(o)}</option>`).join('');
+  const rooms = meta.facilities.map(f => `<option value="${f.id}">${esc(f.name)} · ${f.capacity} seats · ${esc(f.office)}${f.requiresApproval ? ' · approval' : ''}</option>`).join('');
+  const portable = meta.equipment.filter(e => !e.fixed && e.status === 'ACTIVE').map(e => `<label><input type="checkbox" name="eq" value="${e.id}"> ${esc(e.name)} <span class="muted">(${esc(e.office)})</span></label>`).join('');
+  const needs = meta.equipmentTypes.map(t => `<label><input type="checkbox" name="need" value="${t}"> ${typeLabel(t)}</label>`).join('');
+  $('#main').innerHTML = `
+  <h2>Book a room or equipment</h2>
+  <p class="hint">Find rooms that fit your meeting, or try a specific room. The conflict engine checks overlaps, maintenance, hours, buffers and permissions before anything is booked.</p>
+  <div class="grid">
+    <label class="f">Date<input type="date" id="b-date" value="${d}" min="${today()}"></label>
+    <label class="f">Start<input type="time" id="b-start" value="10:00" step="300"></label>
+    <label class="f">End<input type="time" id="b-end" value="11:00" step="300"></label>
+    <label class="f">Attendees<input type="number" id="b-att" value="6" min="1" max="200"></label>
+    <label class="f">Office<select id="b-office"><option value="">Any office</option>${offices}</select></label>
+    <label class="f" style="grid-column:span 2">Purpose<input id="b-purpose" placeholder="e.g. Sprint planning"></label>
+  </div>
+  <h3>Equipment types needed (for room search)</h3><div class="chips">${needs}</div>
+  <div class="row"><button class="btn" id="b-find">Find available rooms</button></div>
+  <details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Or book a specific room / equipment directly</summary>
+    <div class="grid" style="margin-top:10px"><label class="f" style="grid-column:span 2">Room<select id="b-room"><option value="">(equipment only)</option>${rooms}</select></label></div>
+    <h3>Portable equipment to reserve</h3><div class="chips">${portable}</div>
+    <button class="btn sec" id="b-direct">Book this</button></details>
+  <details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Make it recurring</summary>
+    <div class="grid" style="margin-top:10px">
+      <label class="f">Repeats<select id="r-freq"><option value="">Does not repeat</option><option value="WEEKLY">Weekly</option><option value="DAILY">Daily</option><option value="MONTHLY">Monthly</option></select></label>
+      <label class="f">Every (interval)<input type="number" id="r-int" value="1" min="1" max="12"></label>
+      <label class="f">Occurrences<input type="number" id="r-cnt" value="8" min="2" max="104"></label>
+      <label class="f">If a date conflicts<select id="r-mode"><option value="ALL_OR_NOTHING">Book nothing</option><option value="SKIP_CONFLICTS">Skip that date, book the rest</option></select></label>
+    </div>
+    <div class="chips" style="margin-top:8px">${['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY'].map(x => `<label><input type="checkbox" name="day" value="${x}"> ${x.slice(0,3)}</label>`).join('')}</div>
+    <p class="hint">Weekly: tick the weekdays (default: the weekday of the start date). A preview of every date is shown before you confirm.</p>
+  </details>
+  <div id="b-out"></div>`;
+  $('#b-find').onclick = guard(findRooms);
+  $('#b-direct').onclick = guard(() => attempt({ facility: $('#b-room').value, equipment: checked('eq') }));
+}
+const checked = n => [...document.querySelectorAll(`input[name=${n}]:checked`)].map(x => x.value);
+const baseReq = () => ({ employee: actor, date: $('#b-date').value, start: $('#b-start').value, end: $('#b-end').value, attendees: +$('#b-att').value || 1, purpose: $('#b-purpose').value });
+const isRecurring = () => !!$('#r-freq').value;
+const recurFields = () => ({ frequency: $('#r-freq').value, interval: +$('#r-int').value || 1, count: +$('#r-cnt').value || 2, days: checked('day'), mode: $('#r-mode').value });
+
+async function findRooms() {
+  const r = await api('search', { ...baseReq(), office: $('#b-office').value, needs: checked('need') });
+  const out = $('#b-out');
+  if (!r.rooms.length) { out.innerHTML = `<div class="msg warn">No room matches that time, size and equipment. Try another time, office or fewer equipment needs.</div>`; return; }
+  out.innerHTML = `<h3>${r.rooms.length} room${r.rooms.length > 1 ? 's' : ''} available (best fit first)</h3>` + r.rooms.map((x, i) => `
+    <div class="card"><div class="top"><b>${esc(x.name)}</b><span class="muted">${esc(x.office)}, floor ${x.floor} · ${x.capacity} seats (${x.spareSeats} spare) · ${typeLabel(x.kind)}</span>
+      ${x.requiresApproval ? '<span class="badge b-PENDING">needs approval</span>' : ''}<span style="flex:1"></span>
+      <button class="btn sm" data-i="${i}">${isRecurring() ? 'Preview series' : 'Book'}</button></div>
+      <div class="muted" style="margin-top:4px">${x.installed.length ? 'Installed: ' + x.installed.map(typeLabel).join(', ') : 'No installed equipment'}${x.portable.length ? ' · will also reserve: ' + x.portable.map(p => esc(p.name)).join(', ') : ''}</div></div>`).join('');
+  out.querySelectorAll('button[data-i]').forEach(b => b.onclick = guard(() => { const x = r.rooms[+b.dataset.i]; return attempt({ facility: x.facilityId, equipment: x.portable.map(p => p.id) }); }));
+}
+
+async function attempt(sel, override) {
+  const req = { ...baseReq(), ...sel, ...(override || {}) };
+  if (!req.facility && !(req.equipment || []).length) throw new Error('Choose a room or at least one piece of equipment');
+  const out = $('#b-out');
+  if (isRecurring()) {
+    const pv = await api('series/preview', { ...req, ...recurFields() });
+    if (pv.errors.length) { out.innerHTML = `<div class="msg bad"><b>Cannot create this series</b><ul>${pv.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>`; return; }
+    out.innerHTML = `<h3>Series preview</h3><div class="msg ${pv.allAvailable ? 'ok' : 'warn'}">${pv.allAvailable ? 'All ' + pv.occurrences.length + ' dates are available.' : pv.conflictCount + ' of ' + pv.occurrences.length + ' dates conflict.'}</div>
+    <table><tr><th>#</th><th>Date and time</th><th>Status</th></tr>${pv.occurrences.map(o => `<tr><td>${o.index}</td><td>${fmtSlot(o.start, o.end)}</td><td>${o.available ? '<span class="badge b-CONFIRMED">free</span>' : '<span class="badge b-CANCELLED">conflict</span> ' + esc(o.conflicts.map(c => c.message).join('; ')) + (o.alternatives.length ? '<div class="muted">Try: ' + o.alternatives.map(a => esc(a.facilityName) + ' ' + fmtT(a.start)).join(' · ') + '</div>' : '')}</td></tr>`).join('')}</table>
+    <div class="row" style="margin-top:10px"><button class="btn" id="s-go">${pv.allAvailable ? 'Confirm series' : ($('#r-mode').value === 'SKIP_CONFLICTS' ? 'Confirm and skip conflicting dates' : 'Confirm (will book nothing while conflicts remain)')}</button></div>`;
+    $('#s-go').onclick = guard(async () => {
+      const r = await api('series', { ...req, ...recurFields() });
+      if (r.errors.length) { toast(r.errors[0]); return; }
+      out.innerHTML = `<div class="msg ${r.created.length ? 'ok' : 'bad'}"><b>${r.created.length} booking${r.created.length === 1 ? '' : 's'} created</b>${r.skipped.length ? `, ${r.skipped.length} skipped (${r.skipped.map(s => fmtD(s.start)).join(', ')})` : ''}.
+        ${r.approvals.length ? '<br>Waiting for approval: ' + r.approvals.map(a => esc(a.requiredRole.toLowerCase().replace('_', ' ')) + ' (' + esc(a.rules.join(', ')) + ')').join('; ') : ''}
+        ${!r.created.length ? '<br>Nothing was booked because of conflicts. Pick another room or time, or choose "Skip that date".' : ''}</div>`;
+    });
+    return;
+  }
+  const r = await api('bookings', req);
+  renderResult(r, req);
+}
+function renderResult(r, req) {
+  const out = $('#b-out');
+  if (r.success) {
+    const b = r.booking;
+    out.innerHTML = `<div class="msg ${r.needsApproval ? 'warn' : 'ok'}"><b>${r.needsApproval ? 'Request submitted, waiting for approval' : 'Booked and confirmed'}</b><br>
+      ${esc(b.facilityName || 'Equipment only')} · ${fmtSlot(b.start, b.end)} · ${b.attendees} attendee(s) · reference <b>${b.id}</b>
+      ${b.equipment.length ? '<br>Equipment: ' + b.equipment.map(e => esc(e.name)).join(', ') : ''}
+      ${r.approvals.map(a => `<br>Approval ${a.id}: needs ${esc(a.requiredRole.toLowerCase().replace('_', ' '))}${a.assignedApprover ? ' (' + esc(a.assignedApprover) + ')' : ''} because ${esc(a.rules.join(', '))}. The slot is held meanwhile.`).join('')}</div>`;
+    return;
+  }
+  out.innerHTML = `<div class="msg bad"><b>This request cannot be booked</b><ul>${r.conflicts.map(c => `<li>${esc(c.message)}</li>`).join('')}</ul></div>` +
+    (r.alternatives.length ? `<h3>Suggested alternatives</h3>` + r.alternatives.map((a, i) => `<div class="card"><div class="top"><span class="badge b-${a.kind === 'OTHER_ROOM' ? 'COMPLETED' : 'PENDING'}">${a.kind === 'OTHER_ROOM' ? 'other room' : 'other time'}</span><b>${esc(a.facilityName)}</b><span>${fmtSlot(a.start, a.end)}</span><span class="muted">${esc(a.note)}</span><span style="flex:1"></span><button class="btn sm" data-a="${i}">Book this</button></div></div>`).join('') : '');
+  out.querySelectorAll('button[data-a]').forEach(b => b.onclick = guard(async () => {
+    const a = r.alternatives[+b.dataset.a];
+    const ids = a.note ? (a.note.match(/\[(.*?)\]/) || [, ''])[1].split(',').map(s => s.trim()).filter(Boolean) : [];
+    const keepEq = a.kind === 'OTHER_TIME' ? (req.equipment || []) : ids;
+    const res = await api('bookings', { ...req, facility: a.facilityId && fac(a.facilityId) ? a.facilityId : req.facility, equipment: keepEq, date: a.start.slice(0, 10), start: fmtT(a.start), end: fmtT(a.end) });
+    renderResult(res, req);
+  }));
+}
+
+/* ---------------------------------------------------------- Availability */
+function vAvail() {
+  const opts = meta.facilities.map(f => `<option value="${f.id}">${esc(f.name)} · ${f.capacity} seats · ${esc(f.office)}</option>`).join('');
+  $('#main').innerHTML = `<h2>Room availability</h2><p class="hint">Booked time, maintenance windows and free windows (after turnaround buffers) for a room and day.</p>
+  <div class="grid"><label class="f" style="grid-column:span 2">Room<select id="a-room">${opts}</select></label>
+  <label class="f">Date<input type="date" id="a-date" value="${nextWeekday(addDays(today(), 1))}"></label>
+  <div class="row"><button class="btn sec" id="a-prev">◀</button><button class="btn sec" id="a-next">▶</button></div></div><div id="a-out"></div>`;
+  const load = guard(async () => {
+    const r = await api(`availability?facility=${encodeURIComponent($('#a-room').value)}&date=${$('#a-date').value}`);
+    const f = fac($('#a-room').value), date = $('#a-date').value;
+    if (!r.open) { $('#a-out').innerHTML = `<div class="msg warn">${esc(r.facility)} is closed on this day.</div>`; return; }
+    const o = r.opens, c = r.closes, mins = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+    const lo = mins(o), hi = mins(c), pct = m => Math.max(0, Math.min(100, (m - lo) / (hi - lo) * 100));
+    const seg = (s, e, cls, label) => { const a = pct(mins(s.slice(11, 16)) + (s.slice(0, 10) < date ? -9999 : 0)), z = pct(mins(e.slice(11, 16)) + (e.slice(0, 10) > date ? 9999 : 0)); return `<div class="seg ${cls}" style="left:${a}%;width:${Math.max(0.5, z - a)}%" title="${esc(label)}">${esc(label)}</div>`; };
+    const ticks = []; for (let h = Math.ceil(lo / 60); h * 60 <= hi; h++) ticks.push(`<span style="left:${pct(h * 60)}%">${String(h).padStart(2, '0')}</span>`);
+    $('#a-out').innerHTML = `<h3>${esc(r.facility)} · ${fmtD(date + 'T00:00')} ${r.status !== 'ACTIVE' ? badge(r.status) : ''}</h3>
+      <div class="tl">${r.bookings.map(b => seg(b.start, b.end, 'busy', `${fmtT(b.start)} ${b.requesterName}`)).join('')}${r.blocks.map(b => seg(b.start, b.end, 'block', `${b.type.toLowerCase()}: ${b.reason}`)).join('')}</div>
+      <div class="axis">${ticks.join('')}</div>
+      <div class="row muted" style="margin:8px 0"><span><b style="color:var(--ok)">■</b> free</span><span><b style="color:var(--bad)">■</b> booked</span><span><b style="color:var(--muted)">■</b> blocked / maintenance</span><span>· buffer ${f.buffer} min between bookings · max ${f.maxDuration} min per booking</span></div>
+      <h3>Free windows</h3>${r.free.length ? r.free.map(s => `<span class="badge b-CONFIRMED" style="margin-right:6px">${fmtT(s.start)}–${fmtT(s.end)}</span>`).join('') : '<div class="empty">No free window left.</div>'}
+      <h3>Bookings</h3>${r.bookings.length ? `<table><tr><th>Time</th><th>Booked by</th><th>Purpose</th><th>Status</th></tr>${r.bookings.map(b => `<tr><td>${fmtT(b.start)}–${fmtT(b.end)}</td><td>${esc(b.requesterName)}</td><td>${esc(b.purpose)}</td><td>${badge(b.status)}</td></tr>`).join('')}</table>` : '<div class="empty">Nothing booked.</div>'}`;
+  });
+  $('#a-room').onchange = load; $('#a-date').onchange = load;
+  $('#a-prev').onclick = () => { $('#a-date').value = addDays($('#a-date').value, -1); load(); };
+  $('#a-next').onclick = () => { $('#a-date').value = addDays($('#a-date').value, 1); load(); };
+  load();
+}
+
+/* -------------------------------------------------------------- Bookings */
+let mineScope = 'mine';
+function vMine() {
+  $('#main').innerHTML = `<h2>Bookings</h2><p class="hint">Cancel or reschedule your bookings. Cancelling releases the room and equipment immediately; cancelling within 24 hours of the start is recorded as a late cancellation.</p>
+  <div class="tabs-inner"><button class="btn sm ${mineScope === 'mine' ? '' : 'sec'}" id="m-mine">My bookings</button>${isStaff() ? `<button class="btn sm ${mineScope === 'all' ? '' : 'sec'}" id="m-all">All upcoming (facility team)</button>` : ''}</div><div id="m-out"></div>`;
+  if (!isStaff()) mineScope = 'mine';
+  $('#m-mine').onclick = () => { mineScope = 'mine'; vMine(); };
+  if ($('#m-all')) $('#m-all').onclick = () => { mineScope = 'all'; vMine(); };
+  loadMine();
+}
+const loadMine = guard(async () => {
+  const list = await api(mineScope === 'all' ? 'bookings?scope=all' : `bookings?employee=${actor}`);
+  const now = meta.now;
+  const row = b => {
+    const active = ['CONFIRMED', 'PENDING_APPROVAL'].includes(b.status), future = b.start > now;
+    return `<div class="card"><div class="top"><b>${esc(b.facilityName || 'Equipment only')}</b>${badge(b.status)}${b.late ? '<span class="badge b-late">late cancellation</span>' : ''}
+      <span>${fmtSlot(b.start, b.end)}</span><span class="muted">${b.id}${b.seriesId ? ' · series ' + b.seriesId + ' #' + b.occurrence : ''}</span><span style="flex:1"></span>
+      ${active && future ? `<button class="btn sm sec" data-re="${b.id}">Reschedule</button><button class="btn sm bad" data-c="${b.id}">Cancel</button>${b.seriesId ? `<button class="btn sm bad" data-cs="${b.seriesId}">Cancel series</button>` : ''}` : ''}</div>
+      <div class="muted" style="margin-top:4px">${mineScope === 'all' ? esc(b.requesterName) + ' · ' : ''}${esc(b.purpose || 'No purpose given')} · ${b.attendees} attendee(s)${b.equipment.length ? ' · ' + b.equipment.map(e => esc(e.name)).join(', ') : ''}${b.cancelReason ? ' · reason: ' + esc(b.cancelReason) : ''}
+      ${b.approvals.map(a => `<br>Approval ${a.id}: ${badge(a.status)} ${esc(a.requiredRole.toLowerCase().replace('_', ' '))}${a.assignedApprover ? ' (' + esc(a.assignedApprover) + ')' : ''} · ${esc(a.rules.join(', '))}`).join('')}</div></div>`;
+  };
+  const up = list.filter(b => b.end > now && ['CONFIRMED', 'PENDING_APPROVAL'].includes(b.status)).sort((a, b) => a.start.localeCompare(b.start));
+  const past = list.filter(b => !up.includes(b));
+  $('#m-out').innerHTML = `<h3>Upcoming (${up.length})</h3>${up.map(row).join('') || '<div class="empty">No upcoming bookings.</div>'}<h3>History (${past.length}${past.length >= 200 ? '+' : ''})</h3>${past.slice(0, 40).map(row).join('') || '<div class="empty">Nothing yet.</div>'}${past.length > 40 ? `<div class="muted">Showing the 40 most recent.</div>` : ''}`;
+  $('#m-out').onclick = guard(async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.c) { const why = prompt('Reason for cancelling (optional)'); if (why === null) return; await api(`bookings/${b.dataset.c}/cancel`, { actor, reason: why }); toast('Booking cancelled; the slot is free again.'); loadMine(); }
+    else if (b.dataset.cs) { if (!confirm('Cancel every future meeting of this series?')) return; const r = await api(`series/${b.dataset.cs}/cancel`, { actor, reason: 'Series cancelled' }); toast(r.cancelled + ' meetings cancelled.'); loadMine(); }
+    else if (b.dataset.re) {
+      const cur = list.find(x => x.id === b.dataset.re);
+      const date = prompt('New date (YYYY-MM-DD)', cur.start.slice(0, 10)); if (!date) return;
+      const start = prompt('New start time (HH:MM)', fmtT(cur.start)); if (!start) return;
+      const end = prompt('New end time (HH:MM)', fmtT(cur.end)); if (!end) return;
+      const r = await api(`bookings/${cur.id}/reschedule`, { actor, date, start, end });
+      if (r.success) toast(r.needsApproval ? 'Moved, and now waiting for approval.' : 'Booking moved.');
+      else alert('Cannot move it there:\n- ' + r.conflicts.map(c => c.message).join('\n- ') + (r.alternatives.length ? '\n\nTry: ' + r.alternatives.map(a => a.facilityName + ' ' + fmtSlot(a.start, a.end)).join('\n') : ''));
+      loadMine();
+    }
+  });
+});
+
+/* ------------------------------------------------------------- Approvals */
+function vAppr() {
+  $('#main').innerHTML = `<h2>Approvals</h2><p class="hint">Requests waiting for you. Managers decide requests from their own team; the facility team decides special facilities, large rooms and long series. Nobody can approve their own request.</p><div id="p-out"></div>`;
+  loadAppr();
+}
+const loadAppr = guard(async () => {
+  const me = emp(actor);
+  if (!me.canApprove) { $('#p-out').innerHTML = `<div class="msg warn">${esc(me.name)} is an employee and cannot approve requests. Switch "Acting as" to a manager or facility team member (for example Kavita Iyer or Ravi Kumar).</div>`; return; }
+  const l = await api('approvals?approver=' + actor);
+  $('#p-out').innerHTML = l.length ? l.map(a => { const b = a.first; return `<div class="card"><div class="top"><b>${esc(a.requesterName)}</b> ${badge('PENDING')}<span>${esc(b.facilityName || 'Equipment')} · ${fmtSlot(b.start, b.end)}${a.bookingCount > 1 ? ` + ${a.bookingCount - 1} more meetings` : ''}</span><span style="flex:1"></span>
+    <button class="btn sm" data-ok="${a.id}">Approve</button><button class="btn sm bad" data-no="${a.id}">Reject</button></div>
+    <div class="muted" style="margin-top:4px">${esc(b.purpose || 'No purpose')} · ${b.attendees} attendee(s) · needs ${esc(a.requiredRole.toLowerCase().replace('_', ' '))} because ${esc(a.rules.join(', '))} · ${a.id}</div></div>`; }).join('') : '<div class="empty">Nothing is waiting for you.</div>';
+  $('#p-out').onclick = guard(async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.dataset.ok || b.dataset.no; if (!id) return;
+    const note = prompt(b.dataset.ok ? 'Comment (optional)' : 'Reason for rejecting'); if (note === null) return;
+    await api(`approvals/${id}/decide`, { approver: actor, approve: !!b.dataset.ok, comment: note });
+    toast(b.dataset.ok ? 'Approved.' : 'Rejected; the slot is released.'); loadAppr();
+  });
+});
+
+/* ----------------------------------------------------------------- Admin */
+function vAdmin() {
+  if (!isStaff()) { $('#main').innerHTML = `<h2>Facility admin</h2><div class="msg warn">Only the facility team or an admin can change facility data. Switch "Acting as" to Ravi Kumar (facility team) to try it.</div>`; return; }
+  const res = [...meta.facilities.map(f => `<option value="${f.id}">Room: ${esc(f.name)}</option>`), ...meta.equipment.map(e => `<option value="${e.id}">Equipment: ${esc(e.name)}</option>`)].join('');
+  const d = nextWeekday(addDays(today(), 2));
+  $('#main').innerHTML = `<h2>Facility admin</h2><p class="hint">Maintenance windows and blocked slots make a resource unbookable. Existing bookings inside the window can be cancelled automatically.</p>
+  <div class="grid"><label class="f" style="grid-column:span 2">Resource<select id="x-res">${res}</select></label>
+  <label class="f">Date<input type="date" id="x-date" value="${d}" min="${today()}"></label><label class="f">From<input type="time" id="x-s" value="08:00"></label><label class="f">To<input type="time" id="x-e" value="20:00"></label>
+  <label class="f">Type<select id="x-type"><option value="MAINTENANCE">Maintenance</option><option value="BLOCKED">Blocked slot</option></select></label>
+  <label class="f" style="grid-column:span 2">Reason<input id="x-why" placeholder="e.g. HVAC servicing"></label></div>
+  <div class="row" style="margin-top:10px"><label><input type="checkbox" id="x-cancel"> Cancel bookings already in this window</label><button class="btn" id="x-add">Add block</button></div>
+  <h3>Upcoming blocks</h3><div id="x-blocks"></div>
+  <h3>Room status</h3><div id="x-rooms"></div>`;
+  $('#x-add').onclick = guard(async () => {
+    const r = await api('blocks', { actor, resource: $('#x-res').value, date: $('#x-date').value, start: $('#x-s').value, end: $('#x-e').value, type: $('#x-type').value, reason: $('#x-why').value, cancelAffected: $('#x-cancel').checked });
+    toast(`Block added. ${r.affected} existing booking(s) affected, ${r.cancelled} cancelled.`); loadBlocks();
+  });
+  const loadBlocks = guard(async () => {
+    const l = await api('blocks');
+    $('#x-blocks').innerHTML = l.length ? `<table><tr><th>Resource</th><th>When</th><th>Type</th><th>Reason</th><th></th></tr>${l.map(b => `<tr><td>${esc(b.resourceName)}</td><td>${fmtSlot(b.start, b.end)}</td><td>${esc(b.type.toLowerCase())}</td><td>${esc(b.reason)}</td><td><button class="btn sm sec" data-rm="${b.id}">Remove</button></td></tr>`).join('')}</table>` : '<div class="empty">No upcoming blocks.</div>';
+    $('#x-blocks').onclick = guard(async e => { const b = e.target.closest('button[data-rm]'); if (!b) return; await api(`blocks/${b.dataset.rm}/remove`, { actor }); toast('Block removed.'); loadBlocks(); });
+  });
+  $('#x-rooms').innerHTML = `<table><tr><th>Room</th><th>Office</th><th class="n">Seats</th><th>Rules</th><th>Status</th><th></th></tr>${meta.facilities.map(f => `<tr><td>${esc(f.name)}</td><td>${esc(f.office)}</td><td class="n">${f.capacity}</td><td class="muted">${f.opens}–${f.closes}, max ${f.maxDuration} min, buffer ${f.buffer} min${f.requiresApproval ? ', approval required' : ''}${f.minRole !== 'EMPLOYEE' ? ', ' + typeLabel(f.minRole) + '+' : ''}</td><td>${badge(f.status)}</td>
+    <td>${f.status === 'ACTIVE' ? `<button class="btn sm sec" data-st="UNDER_MAINTENANCE" data-id="${f.id}">Take out of service</button>` : `<button class="btn sm" data-st="ACTIVE" data-id="${f.id}">Reactivate</button>`}</td></tr>`).join('')}</table>`;
+  $('#x-rooms').onclick = guard(async e => {
+    const b = e.target.closest('button[data-st]'); if (!b) return;
+    const r = await api(`facilities/${b.dataset.id}/status`, { actor, status: b.dataset.st });
+    const f = fac(b.dataset.id); f.status = b.dataset.st;
+    toast(r.affectedBookings.length ? `Status changed. ${r.affectedBookings.length} future booking(s) now affected: review them under Bookings.` : 'Status changed.'); vAdmin();
+  });
+  loadBlocks();
+}
+
+/* --------------------------------------------------------------- Reports */
+function vRep() {
+  const to = today(), from = addDays(to, -55);
+  $('#main').innerHTML = `<h2>Facility utilisation report</h2><p class="hint">Utilisation = booked minutes ÷ bookable minutes (opening hours minus maintenance and blocks). Underused means below 20%.</p>
+  <div class="row"><label class="f">From<input type="date" id="r-from" value="${from}"></label><label class="f">To<input type="date" id="r-to" value="${to}"></label><button class="btn" id="r-go">Generate</button><a class="btn sec" style="text-decoration:none" id="r-csv" href="#">Download CSV</a></div><div id="r-out"></div>`;
+  const go = guard(async () => {
+    const q = `from=${$('#r-from').value}&to=${$('#r-to').value}`;
+    $('#r-csv').href = '/api/analytics.csv?' + q;
+    const r = await api('analytics?' + q), pc = x => x.toFixed(1) + '%';
+    const heatCol = v => v <= 0 ? 'transparent' : `color-mix(in srgb, var(--accent) ${Math.min(90, 8 + v * 1.7)}%, transparent)`;
+    const hours = [...Array(12).keys()].map(i => i + 8), days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    $('#r-out').innerHTML = `<div class="tiles"><div class="tile"><b>${pc(r.overallUtilizationPct)}</b><span>Overall room utilisation</span></div><div class="tile"><b>${r.totalBookings}</b><span>Fulfilled room bookings</span></div>
+      <div class="tile"><b>${pc(r.overallCancellationRatePct)}</b><span>Cancellation rate (${r.totalCancellations})</span></div><div class="tile"><b>${r.totalLateCancellations}</b><span>Late cancellations</span></div></div>
+      <h3>Rooms by utilisation</h3><table><tr><th>Room</th><th>Office</th><th class="n">Seats</th><th class="n">Bookings</th><th class="n">Hours</th><th style="width:22%">Utilisation</th><th class="n">Cancelled</th><th class="n">Seats filled</th></tr>
+      ${r.rooms.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.office)}</td><td class="n">${x.capacity}</td><td class="n">${x.bookings}</td><td class="n">${(x.bookedMinutes / 60).toFixed(1)}</td><td><div class="row" style="flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${Math.min(100, x.utilizationPct)}%"></i></div><span class="n" style="min-width:46px;text-align:right">${pc(x.utilizationPct)}</span></div></td><td class="n">${x.cancellations}${x.lateCancellations ? ` <span class="muted">(${x.lateCancellations} late)</span>` : ''}</td><td class="n">${x.bookings ? x.avgFillPct.toFixed(0) + '%' : '–'}</td></tr>`).join('')}</table>
+      <div class="row" style="margin-top:10px"><div><b>Most frequently used:</b> ${r.mostUsed.map(x => esc(x.name) + ' (' + x.bookings + ')').join(', ') || '–'}</div></div>
+      <div><b>Underused:</b> ${r.underused.map(x => esc(x.name) + ' (' + pc(x.utilizationPct) + ')').join(', ') || 'none'}</div>
+      <h3>Peak demand: % of all rooms occupied</h3><table class="heat"><tr><th></th>${hours.map(h => `<th style="text-align:center">${String(h).padStart(2, '0')}</th>`).join('')}</tr>
+      ${days.map((d, i) => `<tr><th>${d}</th>${hours.map(h => { const v = r.heat[i][h]; return `<td style="background:${heatCol(v)}" title="${d} ${h}:00 – ${v.toFixed(0)}%">${v >= 1 ? v.toFixed(0) : ''}</td>`; }).join('')}</tr>`).join('')}</table>
+      <h3>Equipment</h3><table><tr><th>Item</th><th class="n">Bookings</th><th class="n">Hours</th><th class="n">Utilisation</th></tr>${r.equipment.filter(x => x.bookings).map(x => `<tr><td>${esc(x.name)}</td><td class="n">${x.bookings}</td><td class="n">${(x.bookedMinutes / 60).toFixed(1)}</td><td class="n">${pc(x.utilizationPct)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No equipment bookings in this period.</td></tr>'}</table>
+      <h3>Capacity planning notes</h3>${r.planningNotes.length ? '<ul>' + r.planningNotes.map(n => `<li>${esc(n)}</li>`).join('') + '</ul>' : '<div class="empty">No notes for this period.</div>'}`;
+  });
+  $('#r-go').onclick = go; go();
+}
+
+/* ----------------------------------------------------------------- Audit */
+function vAudit() {
+  $('#main').innerHTML = `<h2>Audit history</h2><p class="hint">Every request, denial, approval, cancellation, change and block, with the person and time. Enter a booking, approval or resource id to see its full history.</p>
+  <div class="row"><label class="f">Entity id<input id="au-id" placeholder="e.g. BK-000100 or RM-A201"></label><button class="btn" id="au-go">Show</button><button class="btn sec" id="au-all">Latest 100</button></div><div id="au-out" style="margin-top:12px"></div>`;
+  const go = guard(async () => {
+    const id = $('#au-id').value.trim();
+    const l = await api('audit?limit=100' + (id ? '&entity=' + encodeURIComponent(id) : ''));
+    $('#au-out').innerHTML = l.length ? `<table><tr><th class="n">#</th><th>Time</th><th>Who</th><th>Action</th><th>Entity</th><th>Details</th></tr>${l.map(e => `<tr><td class="n">${e.seq}</td><td>${e.at.replace('T', ' ')}</td><td>${esc(e.actorName)}</td><td><span class="badge b-COMPLETED">${esc(e.action.toLowerCase().replace(/_/g, ' '))}</span></td><td>${esc(e.entityId)}</td><td>${esc(e.details)}</td></tr>`).join('')}</table>` : '<div class="empty">No entries.</div>';
+  });
+  $('#au-go').onclick = go; $('#au-all').onclick = () => { $('#au-id').value = ''; go(); }; go();
+}
+
+init().catch(e => { $('#main').innerHTML = `<div class="msg bad">Could not load the platform: ${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+PASS  TimeSlot is half-open: back-to-back slots do not overlap
+PASS  Overlapping request for the same room is rejected with the conflicting booking id
+PASS  Turnaround buffer applies per room (R1 = 10 min, R2 = none)
+PASS  Equipment double booking is detected across different rooms
+PASS  Fixed equipment is bound to its room; portable equipment must be in the same office
+PASS  Maintenance windows and blocked slots prevent booking; removing the block frees the slot
+PASS  Adding maintenance over existing bookings reports and can cancel the affected ones
+PASS  Facility status UNDER_MAINTENANCE blocks bookings until reactivated
+PASS  Basic validation: past, hours, weekend, duration, capacity, permission, advance limit
+PASS  Multiple violations are all reported together
+PASS  Approval: pending request holds the slot; approval confirms; rejection releases
+PASS  Approval authority: no self-approval, wrong role, double decision
+PASS  Approval routing: manager rules go to the line manager, escalate without one, staff bypass
+PASS  Multiple matching rules create one request per approver role; all must approve
+PASS  Cancellation: owner/staff only, immediate release, late flag, no cancel after start
+PASS  Reschedule: conflict re-check excludes itself; stretching a booking triggers approval
+PASS  Recurrence expansion: daily, weekly (multi-day, interval), monthly clamping, until
+PASS  Recurring series: preview shows conflicts, ALL_OR_NOTHING books nothing, SKIP_CONFLICTS books the rest
+PASS  Recurring series: role limits and one approval request for a long series
+PASS  Free slots honour hours, buffers, blocks and the current time
+PASS  Alternatives: other rooms and nearby times are suggested and never conflict themselves
+PASS  Room search by capacity, equipment and office (installed or portable)
+PASS  Audit trail records requests, decisions, changes and denials with actor and time
+PASS  Housekeeping completes finished meetings and expires approvals nobody decided
+PASS  Analytics: utilisation, maintenance-adjusted availability, cancellation rate, peak demand
+PASS  Analytics: cancellation rate, late cancellations, rankings
+PASS  Concurrency: 64 threads race for one slot - exactly one wins
+PASS  Concurrency: overlapping resource sets requested in opposite orders never deadlock
+PASS  Invariant fuzz: 4000 random requests, cancels, reschedules, decisions -> calendars stay consistent
+
+29 tests, 29 passed, 0 failed (0.7 s)
